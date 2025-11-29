@@ -1,7 +1,11 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+SOME_CONSTANT = None
+
 class SimpleNeuron():
+    unconfigurable_field = None
+    # if you don't want class fields to be configured in the constructor, you can move them outside of the constructor
 
 
     """This is a simple neuron action potential simulation. """
@@ -15,7 +19,8 @@ class SimpleNeuron():
 
 
 
-        self.state = 'resting'
+        self.state = 'resting' #could use an enum or literal type annotation, (tip for larger projects)
+        # Type hinting is a good practice in general, install pyright, altho can be anoying at times
 
         self.Na_channel = False
         self.K_channel = False
@@ -25,7 +30,7 @@ class SimpleNeuron():
         self.Na_out = 145.0
         self.K_in = 150.0
         self.K_out = 5.0
-
+        
         #stiumulate the absulote refractory peroid
         #1.0 H_gate open completely
         #0.0 H_gate close completely
@@ -45,6 +50,7 @@ class SimpleNeuron():
         self.F = 96485 #C/mol
         self.RT_F = (self.R*self.T /self.F) *1000 #mV
         self.EPS = 1e-6 #avoid log error
+        #These dont have to be class fields, unless you want to change the laws of physics for each individual neuron for some reason..., they'd be more appropriate as global constants, could be moved to a seperate module for larger projects
 
         #Conductance mS/cm^2
         self.g_Na_max = 120
@@ -71,12 +77,14 @@ class SimpleNeuron():
 
 
     def calculate_eq(self,ion): #use Nernst equation
+        # literal type annotation for ion, would improve readability,
         if ion == 'Na':
             E_Na = self.RT_F*np.log(self.Na_out/self.Na_in)
             return E_Na
-        elif ion == 'K':
+        elif ion == 'K': # redundant elif, install a linter and a formatter, it will fix style automatically
             E_K = self.RT_F*np.log(self.K_out/self.K_in)
             return E_K
+        #For public library code: what if ion is something else entirely, this will return None and probably cause a crash
 
     def calculate_voltage(self): #use Goldman equation
         nume = self.p_K*self.K_out + self.p_Na*self.Na_out
@@ -88,7 +96,7 @@ class SimpleNeuron():
 
     def pump_cycle(self): #use Michaelis-Menten
         #Here is the pump, noticed that there are some problems due to the parameters, so when you close it, the change will not be noticed immediately, i'm trying to fix it
-        v_Na = self.Na_in / (self.Na_in + self.K_Na) #反应速率
+        v_Na = self.Na_in / (self.Na_in + self.K_Na) #反应速率 translate or remove
         v_K = self.K_out / (self.K_out + self.K_K)
 
         I_pump = self.I_pump_max * v_Na * v_K  #based on the Concentration of ions
@@ -105,6 +113,8 @@ class SimpleNeuron():
             self.K_in = max(self.EPS, self.K_in+d_K_dt_p*self.dt)
             self.K_out= max(self.EPS, self.K_out-d_K_dt_p*self.dt)
 
+
+            # this is generally discouraged, use git branches instead
             #self.Na_in = max(self.EPS, self.Na_in-0.03*self.dt) #here the changing parameters based on real biology
             #self.Na_out = max(self.EPS, self.Na_out+0.03*self.dt)
             #self.K_in = max(self.EPS, self.K_in+0.02*self.dt)
@@ -117,6 +127,8 @@ class SimpleNeuron():
         if ion == 'Na': #notice in the real experiment, the p_Na changes more obviously than p_K
             self.p_Na_min = 0.04
             self.p_Na_max = 5.0 #i basically just took it from GHK equation but this is too complicated let's just take this parameters simply
+
+            # could just be self.Na_m_gate = self.gate_dict[self.state]
             if self.state == 'depolarizing':
                 self.Na_m_gate = 1.0 #notice that it's a simple version
             elif self.state == 'repolarizing':
@@ -135,6 +147,7 @@ class SimpleNeuron():
             #self.p_Na = self.p_Na_min + (self.p_Na_max-self.p_Na_min)*(self.Na_m_gate**3)*self.Na_h_gate
             #return self.p_Na
         elif ion == 'K':
+            #so could this, this ion class branching almost calls for some refactoring, since most functions are basically two different functions, i would either split it or use polymorphism somehow, but that's not too important... usually you just implement the first solution that works and then refactor
             if self.state == 'resting':
                  self.K_n_gate = 0.32
             elif self.state == 'depolarizing':
@@ -158,6 +171,7 @@ class SimpleNeuron():
         if ion == 'Na':
             ##this is simple version since m gate actually changes based on voltage
             #you can use formula to caculate based on slope of the voltage but i will make it simple here
+            #again
             if self.state == 'depolarizing':
                 self.Na_m_gate = 1.0 #notice that it's a simple version
             elif self.state == 'repolarizing':
@@ -220,6 +234,7 @@ class SimpleNeuron():
              self.Na_stim_m = min(1.0, self.Na_stim_m + k * strength * self.dt)
 
 
+        #use git
         #here we use membrane capacity equation #actually the effect is not that good so i gave it up
         #C_m × dV/dt = I_stim + I_ion
         #dv_dt = (strength + self.ion_current('Na') + self.ion_current('K') + self.ion_current('leak')) / self.C_m
@@ -281,6 +296,8 @@ class SimpleNeuron():
             self.p_cal('K')
             self.Na_channel = False
             self.K_channel = True
+
+            # lot's of zombie code (commented out), should clean it
             #self.p_cal('Na')
             #self.p_Na = 0.04 #m_gate close rapidly, here i just simply change to the closing permeability
             #if you want you can use exponential decay with a greater rate
@@ -335,6 +352,7 @@ class SimpleNeuron():
     def current_ion_state(self):
         E_Na = self.calculate_eq('Na')
         E_K = self.calculate_eq('K')
+        #printing is fine for small projects, but for larger projects, use a logging library, you could use it here if it runs longer
         print("====Current_Ion_State====")
         print(f"Na_concentration_in:{self.Na_in:.2f},out:{self.Na_out:.2f}.")
         print(f"K_concentration_in:{self.K_in:.2f},out:{self.K_out:.2f}.")
@@ -350,7 +368,7 @@ class SimpleNeuron():
         print("============END=========")
 
 
-
+#this would be in a separate file in a larger project, still same module tho
 def stimulate_and_plot(sti_str,sti_tinterval,ap_num,duration,sti_dur=1.0,dt=0.01):
     neuron = SimpleNeuron()
     neuron.Na_K_pump = True

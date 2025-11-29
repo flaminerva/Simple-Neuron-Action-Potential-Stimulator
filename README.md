@@ -2,7 +2,7 @@
 This is my first semester of Comp-Sci bachelor personal project.
 ## What is this project about
 ---
-My project is a neuron action potential simulator that simulates how neurons fire when they get stimulated. The main idea is to track the membrane potential and how it changes when sodium and potassium ions move in and out. The neuron has different states like resting, depolarizing (when it fires), repolarizing (going back down), and recovering. I also use the Nernst equation and Goldman equation to calculate the voltage based on ion concentrations and ion permeability.
+My project is a neuron action potential simulator that simulates how neurons fire when they get stimulated. The main idea is to track the membrane potential and how it changes when sodium and potassium ions move in and out. The neuron has different states like resting, depolarizing (when it fires), repolarizing (going back down), and recovering. I (I is rarely used in a proffesional setting, it uses, what was implemented, we did... etc but thats a detail) also use the Nernst equation and Goldman equation to calculate the voltage based on ion concentrations and ion permeability.
 
 ## Features implemented
 
@@ -29,7 +29,7 @@ Here's what I implemented:
 ## Overall Introduction and Current Limitations
 ---
 
-We tried two versions. The first is the simplest version, where most of the parameters are based on experience, which means that we tried several times and found the best parameters based on proportions. Even though it works well for the result data, it still doesn't have physical meaning behind it. Hence we modified it. First, we standardized all the units (it requires some complex unit conversions in the equations). Then we chose to import some HH equation ideas—we used the detailed gate concept (which represents protein subunits on the membrane) and used the conductance equation to calculate the ion current accurately. Then we use the ion current to calculate the change in concentration (this is based on the equation: $Δconcentration = flux·Area/Volume$, where $flux = I/(z·F)$).
+We tried two versions. The first is the simplest version, where most of the parameters are based on experience, which means that we tried several times and found the best parameters based on proportions. Even though it works well for the result data, it still doesn't have physical meaning behind it. Hence we modified it. First, we standardized all the units (it requires some complex unit conversions in the equations). Then we chose to import some HH (nazi dogwhistle) equation ideas—we used the detailed gate concept (which represents protein subunits on the membrane) and used the conductance equation to calculate the ion current accurately. Then we use the ion current to calculate the change in concentration (this is based on the equation: $Δconcentration = flux·Area/Volume$, where $flux = I/(z·F)$).
 
 Also, we used the gate concept to change the permeability of ions (but the discrete changing is not accurate, though I kept it since it's more physical). In addition, we changed the pump mechanism—we use the Michaelis-Menten equation to calculate the pump rate based on the concentration of substrates.
 
@@ -44,6 +44,10 @@ Then we met a problem. Since we were using the Goldman equation to calculate the
 
 ---
 ### Functions
+Usually you have a seperate documentation page on this
+https://docs.python.org/3/library/pydoc.html
+https://www.sphinx-doc.org/en/master/
+https://www.mkdocs.org/
 **`__init__(self)` function**: We define the variables and parameters that will be used in the subsequent code.
 
 **`calculate_eq(self, ion)` function**: We use the Nernst equation to calculate the equilibrium potentials of Na⁺ and K⁺.
@@ -72,6 +76,7 @@ Then we met a problem. Since we were using the Goldman equation to calculate the
 ---
 The current version:
 We use 60μA/cm² current to stimulate the neuron.
+Annotate the axis
 ![Screenshot 2025-11-08 at 17.32.04](figures/Screenshot%202025-11-08%20at%2017.32.04.png)
 We use 30μA/cm² to stimulate the neuron. Note that there is no action potential.
 ![Screenshot 2025-11-08 at 17.45.31](figures/Screenshot%202025-11-08%20at%2017.45.31.png)
@@ -83,11 +88,13 @@ Note that this one seems more accurate, the reason I mentioned in the section: O
 
 ## How does it work?
 ---
+Didn't study this, looks OK
 Here is neuroscience information to help people understand the logic behind the code:
 The neuron receives enough current to depolarize the membrane potential beyond the threshold, and then the action potential starts. In our code, we choose to increase the permeability of Na⁺. At every step, we calculate the voltage (which is the membrane potential) using the Goldman equation. When it increases enough, we change the state to depolarizing. (The permeability can be regarded as the channel permeability, or the conductance.)
 When the voltage goes beyond the threshold, the m-gate of the Na⁺ channel opens rapidly (we increase the permeability of Na⁺), then closes (which takes about 2ms). However, the h-gate of Na⁺ simultaneously closes (see Figure 4.9). When the h-gate closes and the membrane potential almost reaches +40mV (which is near the equilibrium potential of Na⁺), the voltage-gated K⁺ channel opens. Note that the K⁺ channel is actually stimulated at the same time as the Na⁺ channel when current is injected, but it opens with a ~2ms delay. In our code, we simply open the K⁺ channel and change the permeability of K⁺. During this time, the h-gate of the Na⁺ channel is recovering.
 When the membrane potential almost reaches the equilibrium potential of K⁺, the K⁺ channel starts closing (in our code we use exponential decay). When the voltage returns to the resting membrane potential and the h-gate of the Na⁺ channel is fully open again, we can stimulate it again. (Notice that there is an absolute refractory period, which we implement in our code through a conditional check.)
 ![IMG_0763](figures/IMG_0763.jpg)
+Maybe add a reference to the source, seems to be a crop from a textbook
 ![IMG_0764](figures/IMG_0764.jpg)
 This is about the h gate of sodium channel
 ![IMG_0765](figures/IMG_0765.jpg)
@@ -238,3 +245,5 @@ Where $C_m = 1.0$ μF/cm²
 ---
 
 **Note:** This is a simplified model based on Hodgkin-Huxley (1952) and Goldman-Hodgkin-Katz (GHK) Equation with dynamic ion concentrations and Na⁺/K⁺-ATPase pump kinetics.
+
+Some references and additional sources might be a good idea
