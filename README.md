@@ -1,4 +1,4 @@
-# Simple-Neuron-Action-Potential-Stimulator
+# Simple-Neuron-Action-Potential-Simulator
 This is my first semester of Comp-Sci bachelor personal project.
 ## What is this project about
 ---
